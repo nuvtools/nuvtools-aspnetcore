@@ -35,6 +35,7 @@ Blazor services for browser APIs and common functionality.
 - **Confirm Exit Service**: Ask the browser to confirm before closing or reloading the tab when there are unsaved changes
 - **Camera Component**: Live camera preview and frame capture, with configurable resolution, camera, mirroring and image format
 - **QR Code Component**: Inline SVG QR code for links and codes, plus `QrCodeImage` for SVG/PNG on the server
+- **Text Diff Component**: Side-by-side line comparison (Myers) with the changed part of each line marked, plus `TextDiff` for the rows
 
 ### NuvTools.AspNetCore.Blazor.MudBlazor
 
@@ -330,6 +331,25 @@ For an image outside a page (a PDF, an e-mail), use `QrCodeImage`:
 string svg = QrCodeImage.ToSvg("https://example.com");
 byte[] png = QrCodeImage.ToPng("https://example.com", pixelsPerModule: 8);
 ```
+
+### Text Diff Component (Blazor)
+
+`NuvTextDiff` shows two versions of a text side by side: removed lines on the left, added lines on the
+right, and changed lines paired with the differing part marked. It suits audit trails (formatted JSON
+before and after a change). The comparison is Myers' algorithm, implemented in this package.
+
+```html
+<link rel="stylesheet" href="_content/NuvTools.AspNetCore.Blazor/textdiff.css" />
+```
+
+```razor
+<NuvTextDiff OldText="@before" NewText="@after" Style="max-height:420px;overflow:auto" />
+```
+
+The colours are CSS variables on `.nuv-text-diff` (`--nuv-diff-removed`, `--nuv-diff-added`,
+`--nuv-diff-removed-change`, `--nuv-diff-added-change`, `--nuv-diff-font`, ...). `TextDiff.Compare`
+returns the rows (`TextDiffRow`: kind, old line, new line) to render them another way. Past
+`TextDiff.MaxEdits` line edits, texts are shown as all removed and all added.
 
 ### Pattern Converters (MudBlazor)
 

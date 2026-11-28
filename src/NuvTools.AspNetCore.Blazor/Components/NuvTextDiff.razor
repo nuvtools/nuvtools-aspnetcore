@@ -1,0 +1,34 @@
+@namespace NuvTools.AspNetCore.Blazor.Components
+
+@* Side-by-side comparison. Colours come from textdiff.css (CSS variables the app can override). *@
+<div class="nuv-text-diff @Class" style="@Style" @attributes="AdditionalAttributes">
+    <table>
+        <colgroup>
+            <col class="nuv-diff-number-col" />
+            <col />
+            <col class="nuv-diff-number-col" />
+            <col />
+        </colgroup>
+        <tbody>
+            @foreach (var row in _rows)
+            {
+                <tr class="nuv-diff-@row.Kind.ToString().ToLowerInvariant()">
+                    <td class="nuv-diff-number">@row.Old?.Number</td>
+                    <td class="nuv-diff-old @(row.Old is null ? "nuv-diff-empty" : null)">
+                        @if (row.Old is not null)
+                        {
+                            @row.Old.Before<span class="nuv-diff-change">@row.Old.Changed</span>@row.Old.After
+                        }
+                    </td>
+                    <td class="nuv-diff-number">@row.New?.Number</td>
+                    <td class="nuv-diff-new @(row.New is null ? "nuv-diff-empty" : null)">
+                        @if (row.New is not null)
+                        {
+                            @row.New.Before<span class="nuv-diff-change">@row.New.Changed</span>@row.New.After
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

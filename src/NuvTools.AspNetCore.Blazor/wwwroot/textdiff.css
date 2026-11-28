@@ -1,0 +1,68 @@
+/* NuvTextDiff. Override the variables on .nuv-text-diff (or :root) to match the app's theme.
+   Translucent colours so the same values read on light and dark backgrounds. */
+.nuv-text-diff {
+    --nuv-diff-removed: rgba(248, 81, 73, 0.12);
+    --nuv-diff-removed-change: rgba(248, 81, 73, 0.38);
+    --nuv-diff-added: rgba(46, 160, 67, 0.14);
+    --nuv-diff-added-change: rgba(46, 160, 67, 0.42);
+    --nuv-diff-empty: rgba(128, 128, 128, 0.06);
+    --nuv-diff-number: rgba(128, 128, 128, 0.9);
+    --nuv-diff-border: rgba(128, 128, 128, 0.2);
+    --nuv-diff-font: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+    --nuv-diff-font-size: 0.85rem;
+}
+
+.nuv-text-diff table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-family: var(--nuv-diff-font);
+    font-size: var(--nuv-diff-font-size);
+    line-height: 1.4;
+}
+
+.nuv-text-diff .nuv-diff-number-col {
+    width: 3.5em;
+}
+
+.nuv-text-diff td {
+    padding: 0 0.5em;
+    vertical-align: top;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.nuv-text-diff td.nuv-diff-number {
+    text-align: right;
+    color: var(--nuv-diff-number);
+    user-select: none;
+    border-right: 1px solid var(--nuv-diff-border);
+}
+
+.nuv-text-diff td.nuv-diff-old {
+    border-right: 1px solid var(--nuv-diff-border);
+}
+
+.nuv-text-diff td.nuv-diff-empty {
+    background: var(--nuv-diff-empty);
+}
+
+.nuv-text-diff .nuv-diff-removed td.nuv-diff-old,
+.nuv-text-diff .nuv-diff-modified td.nuv-diff-old {
+    background: var(--nuv-diff-removed);
+}
+
+.nuv-text-diff .nuv-diff-added td.nuv-diff-new,
+.nuv-text-diff .nuv-diff-modified td.nuv-diff-new {
+    background: var(--nuv-diff-added);
+}
+
+.nuv-text-diff .nuv-diff-modified td.nuv-diff-old .nuv-diff-change {
+    background: var(--nuv-diff-removed-change);
+    border-radius: 2px;
+}
+
+.nuv-text-diff .nuv-diff-modified td.nuv-diff-new .nuv-diff-change {
+    background: var(--nuv-diff-added-change);
+    border-radius: 2px;
+}

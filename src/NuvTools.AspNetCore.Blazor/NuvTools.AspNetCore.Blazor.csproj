@@ -6,8 +6,8 @@
 		<Authors>Nuv Tools</Authors>
 		<Copyright>Copyright © 2026 Nuv Tools</Copyright>
 		<PackageProjectUrl>https://nuvtools.com</PackageProjectUrl>
-		<Description>Blazor helpers including JavaScript interop services for clipboard, localStorage, sessionStorage, loading indicator, file download, and exit confirmation, plus camera capture, signature pad and QR code components.</Description>
-		<Version>11.0.3</Version>
+		<Description>Blazor helpers including JavaScript interop services for clipboard, localStorage, sessionStorage, loading indicator, file download, and exit confirmation, plus camera capture, signature pad, QR code and text diff components.</Description>
+		<Version>11.0.4</Version>
 		<GenerateDocumentationFile>True</GenerateDocumentationFile>
 		<EnforceCodeStyleInBuild>True</EnforceCodeStyleInBuild>
 		<PackageIcon>icon.png</PackageIcon>
@@ -21,7 +21,7 @@
 		     exception is let through on purpose. -->
 		<NoWarn>$(NoWarn);BL0016</NoWarn>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
-		<PackageTags>NuvTools Blazor JSInterop LocalStorage SessionStorage Clipboard Loading DownloadFile ConfirmExit Camera Webcam Signature QRCode</PackageTags>
+		<PackageTags>NuvTools Blazor JSInterop LocalStorage SessionStorage Clipboard Loading DownloadFile ConfirmExit Camera Webcam Signature QRCode Diff</PackageTags>
 		<ImplicitUsings>true</ImplicitUsings>
 		<Nullable>enable</Nullable>
 
