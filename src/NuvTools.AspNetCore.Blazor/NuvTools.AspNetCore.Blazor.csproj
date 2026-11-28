@@ -7,7 +7,7 @@
 		<Copyright>Copyright © 2026 Nuv Tools</Copyright>
 		<PackageProjectUrl>https://nuvtools.com</PackageProjectUrl>
 		<Description>Blazor helpers including JavaScript interop services for clipboard, localStorage, sessionStorage, loading indicator, file download, and exit confirmation, plus a camera capture component.</Description>
-		<Version>11.0.1</Version>
+		<Version>11.0.2</Version>
 		<GenerateDocumentationFile>True</GenerateDocumentationFile>
 		<EnforceCodeStyleInBuild>True</EnforceCodeStyleInBuild>
 		<PackageIcon>icon.png</PackageIcon>
@@ -67,6 +67,8 @@
 		<PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="9.0.23" Condition="'$(TargetFramework)' == 'net9.0'" />
 		<PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.15" Condition="'$(TargetFramework)' == 'net10.0'" />
 		<PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="11.0.0" Condition="'$(TargetFramework)' == 'net11.0'" />
+		<!-- QR code generation (NuvQrCode, QrCodeImage). MIT, pure .NET, no dependencies; kept internal: no QRCoder type is public. -->
+		<PackageReference Include="QRCoder" Version="1.9.0" />
 		<PackageReference Include="Microsoft.JSInterop" Version="8.0.34" Condition="'$(TargetFramework)' == 'net8.0'" />
 		<PackageReference Include="Microsoft.JSInterop" Version="9.0.23" Condition="'$(TargetFramework)' == 'net9.0'" />
 		<PackageReference Include="Microsoft.JSInterop" Version="10.0.15" Condition="'$(TargetFramework)' == 'net10.0'" />

@@ -1,0 +1,10 @@
+@namespace NuvTools.AspNetCore.Blazor.Components
+
+@* Headless like the other components: one block holding the SVG, sized by the host. The SVG comes from
+   QrCodeImage (generated here, never user markup), so rendering it as markup is safe. *@
+<div class="@Class" style="width:@(Size)px;height:@(Size)px;@Style" role="img" aria-label="@AriaLabel" @attributes="AdditionalAttributes">
+    @if (_svg is not null)
+    {
+        @((MarkupString)_svg)
+    }
+</div>

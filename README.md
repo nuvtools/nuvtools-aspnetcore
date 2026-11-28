@@ -34,6 +34,7 @@ Blazor services for browser APIs and common functionality.
 - **Download File Service**: Trigger browser file downloads from byte arrays, streams, or text with chunked transfer for large files
 - **Confirm Exit Service**: Ask the browser to confirm before closing or reloading the tab when there are unsaved changes
 - **Camera Component**: Live camera preview and frame capture, with configurable resolution, camera, mirroring and image format
+- **QR Code Component**: Inline SVG QR code for links and codes, plus `QrCodeImage` for SVG/PNG on the server
 
 ### NuvTools.AspNetCore.Blazor.MudBlazor
 
@@ -309,6 +310,25 @@ the camera, it renders no layout of its own:
 
 `IsEmptyAsync` tells whether anything was drawn and `OnStarted` fires on the first stroke. Resizing the
 window clears the pad, since scaling the old strokes would blur them.
+
+### QR Code Component (Blazor)
+
+`NuvQrCode` draws a QR code as inline SVG, generated in .NET (no JavaScript), so it stays sharp at any
+size and works in WebAssembly and server rendering. Typical use: a link the user scans with a phone.
+
+```razor
+<NuvQrCode Value="@($"{origin}/pair#code={code}")" Size="240" AriaLabel="Scan to pair" />
+```
+
+Parameters: `Value`, `Size` (CSS pixels), `ErrorCorrection` (`Low`, `Medium`, `Quartile`, `High`),
+`DarkColor`, `LightColor`, `QuietZone`, plus `Class`, `Style` and any other attribute.
+
+For an image outside a page (a PDF, an e-mail), use `QrCodeImage`:
+
+```csharp
+string svg = QrCodeImage.ToSvg("https://example.com");
+byte[] png = QrCodeImage.ToPng("https://example.com", pixelsPerModule: 8);
+```
 
 ### Pattern Converters (MudBlazor)
 
