@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-NuvTools.AspNetCore is a suite of helper libraries for ASP.NET Core applications targeting .NET 8, .NET 9, and .NET 10. The solution contains:
+NuvTools.AspNetCore is a suite of helper libraries for ASP.NET Core applications targeting .NET 8, .NET 9, .NET 10, and .NET 11. The solution contains:
 
 - **NuvTools.AspNetCore**: General-purpose library with composite localization
 - **NuvTools.AspNetCore.EntityFrameworkCore**: Entity Framework Core helpers with database migration extensions
@@ -52,7 +52,9 @@ dotnet clean NuvTools.AspNetCore.slnx
 ## Architecture and Key Components
 
 ### Multi-Targeting Strategy
-All library projects target three frameworks: `net8`, `net9`, and `net10.0`. Some dependencies (like `Microsoft.JSInterop`) are conditionally referenced based on the target framework to use framework-specific versions.
+All library projects target four frameworks: `net8.0`, `net9.0`, `net10.0`, and `net11.0` (building requires the .NET 11 SDK). Platform dependencies (`Microsoft.Extensions.*`, `Microsoft.AspNetCore.*`, `Microsoft.EntityFrameworkCore.*`, `Microsoft.JSInterop`) are conditionally referenced per target framework from that framework's own .NET line: `net8.0` → 8.0.x, `net9.0` → 9.0.x, `net10.0` → 10.0.x, `net11.0` → 11.0.x.
+
+`NuvTools.AspNetCore.Blazor` suppresses analyzer `BL0016` (new in SDK 11, asks for every JS interop call to be wrapped in try/catch) on purpose: these are library services, so a failed JS interop call is reported to the caller, who decides what it means.
 
 ### NuvTools.AspNetCore Library
 
@@ -112,16 +114,16 @@ Provides Entity Framework Core helpers:
 ## Dependencies
 
 ### NuvTools.AspNetCore
-- Microsoft.Extensions.Localization.Abstractions
-- Microsoft.Extensions.Logging.Abstractions
+- Microsoft.Extensions.Localization.Abstractions (version varies by target framework)
+- Microsoft.Extensions.Logging.Abstractions (version varies by target framework)
 
 ### NuvTools.AspNetCore.EntityFrameworkCore
 - NuvTools.Data.EntityFrameworkCore
-- Microsoft.EntityFrameworkCore.Relational
+- Microsoft.EntityFrameworkCore.Relational (version varies by target framework)
 - Microsoft.AspNetCore.App (framework reference)
 
 ### NuvTools.AspNetCore.Blazor
-- Microsoft.JSInterop (version varies by target framework)
+- Microsoft.AspNetCore.Components.Web and Microsoft.JSInterop (version varies by target framework)
 
 ### NuvTools.AspNetCore.Blazor.MudBlazor
 - MudBlazor
@@ -129,7 +131,7 @@ Provides Entity Framework Core helpers:
 
 ## Testing
 
-Tests use NUnit framework (version 4.4.0) with NUnit3TestAdapter. The test project targets only `net10.0`.
+Tests use NUnit framework (version 5.0.0) with NUnit3TestAdapter. The test project targets `net10.0` and `net11.0`.
 
 ### Run a single test
 ```bash

@@ -36,6 +36,6 @@ jobs:
       project: src/NuvTools.AspNetCore.Blazor.MudBlazor/NuvTools.AspNetCore.Blazor.MudBlazor.csproj
       package-id: NuvTools.AspNetCore.Blazor.MudBlazor
       tag-prefix: mudblazor-v
-      target-frameworks: "net8.0 net9.0 net10.0"
+      target-frameworks: "net8.0 net9.0 net10.0 net11.0"
       push: ${{ inputs.push == true }}
     secrets: inherit

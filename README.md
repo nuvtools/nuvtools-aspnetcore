@@ -3,7 +3,7 @@
 [![NuGet](https://img.shields.io/nuget/v/NuvTools.AspNetCore.svg)](https://www.nuget.org/packages/NuvTools.AspNetCore/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-A suite of helper libraries designed to simplify and enhance ASP.NET Core application development. These libraries target modern .NET platforms, including .NET 8, .NET 9, and .NET 10.
+A suite of helper libraries designed to simplify and enhance ASP.NET Core application development. These libraries target modern .NET platforms, including .NET 8, .NET 9, .NET 10, and .NET 11.
 
 ## Libraries
 
@@ -412,7 +412,7 @@ Use JavaScript interop for clipboard operations:
 
 ## Features
 
-- **Multi-targeting**: Compatible with .NET 8, .NET 9, and .NET 10
+- **Multi-targeting**: Compatible with .NET 8, .NET 9, .NET 10, and .NET 11 (`net8.0`, `net9.0`, `net10.0`, `net11.0`)
 - **Comprehensive documentation**: Full XML documentation for IntelliSense
 - **Modular design**: Use only what you need
 - **Best practices**: Promotes clean architecture patterns
@@ -439,9 +439,9 @@ dotnet build NuvTools.AspNetCore.slnx --configuration Release
 
 ## Requirements
 
-- .NET 8.0 SDK or higher
+- .NET 11 SDK to build the repository (the packages can be consumed from .NET 8, 9, 10, or 11)
 - Visual Studio 2022 (v17.11+) or Visual Studio Code with C# extension
-- MudBlazor 8.0.0+ (for NuvTools.AspNetCore.Blazor.MudBlazor)
+- MudBlazor 9.14.0+ (for NuvTools.AspNetCore.Blazor.MudBlazor)
 
 ## Contributing
 
