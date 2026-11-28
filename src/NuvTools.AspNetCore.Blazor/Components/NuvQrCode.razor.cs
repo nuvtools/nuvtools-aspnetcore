@@ -6,7 +6,7 @@ namespace NuvTools.AspNetCore.Blazor.Components;
 /// Shows a QR code for a text: a link to open on a phone, a pairing code, a payment payload.
 /// </summary>
 /// <remarks>
-/// Rendered as inline SVG, generated in .NET (no JavaScript), so it is sharp at any size and works in
+/// Rendered as inline SVG by the encoder in this package (no JavaScript, no third-party library), so it is sharp at any size and works in
 /// WebAssembly and server rendering alike. The code is regenerated only when a parameter that changes it
 /// changes. For an image file (PDF, e-mail), use <see cref="QrCodeImage"/>.
 /// </remarks>

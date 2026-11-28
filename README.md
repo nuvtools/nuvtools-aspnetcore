@@ -313,7 +313,8 @@ window clears the pad, since scaling the old strokes would blur them.
 
 ### QR Code Component (Blazor)
 
-`NuvQrCode` draws a QR code as inline SVG, generated in .NET (no JavaScript), so it stays sharp at any
+`NuvQrCode` draws a QR code as inline SVG. The encoder is part of this package (no JavaScript and no
+third-party library: UTF-8 byte mode, versions 1 to 40, all four correction levels), so it stays sharp at any
 size and works in WebAssembly and server rendering. Typical use: a link the user scans with a phone.
 
 ```razor
