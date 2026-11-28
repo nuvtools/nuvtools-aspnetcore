@@ -70,11 +70,11 @@ public static class LocalizationServiceCollectionExtensions
 
             if (services.Any(sd => sd.ServiceType == localizerType)) continue;
 
+            // StringLocalizer<T>, as AddLocalization registers it: factory.Create(type) returns a
+            // non-generic IStringLocalizer that cannot be injected as IStringLocalizer<T>.
+            var implementationType = typeof(StringLocalizer<>).MakeGenericType(type);
             services.AddTransient(localizerType, provider =>
-            {
-                var factory = provider.GetRequiredService<IStringLocalizerFactory>();
-                return factory.Create(type);
-            });
+                Activator.CreateInstance(implementationType, provider.GetRequiredService<IStringLocalizerFactory>())!);
         }
 
         services.AddScoped(sp =>

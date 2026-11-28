@@ -131,7 +131,11 @@ Provides Entity Framework Core helpers:
 
 ## Testing
 
-Tests use NUnit framework (version 5.0.0) with NUnit3TestAdapter. The test project targets `net10.0` and `net11.0`.
+Tests use NUnit framework (version 5.0.0) with NUnit3TestAdapter. The test project targets `net10.0` and `net11.0` and covers all four libraries, one folder each (`Localization`, `Blazor`, `MudBlazor`, `EntityFrameworkCore`):
+
+- JS interop services run against `Fakes/FakeJSRuntime`, which records every call (module calls separately) instead of a browser. The project suppresses `BL0016` because the analyzer flags that fake.
+- `DatabaseMigrate` runs against an in-memory SQLite connection with a hand-written migration: EF Core 11 fails `Migrate()` on an assembly without migrations (`MigrationsNotFound`).
+- `NuvCamera` and `MudTablePageBase` are not covered; they need a Blazor renderer.
 
 ### Run a single test
 ```bash

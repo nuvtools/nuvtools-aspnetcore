@@ -7,6 +7,8 @@
 
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
+    <!-- BL0016 (SDK 11) flags the fake IJSRuntime used by the tests; it is not real JS interop. -->
+    <NoWarn>$(NoWarn);BL0016</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
@@ -17,10 +19,16 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
+    <!-- A real relational provider for DatabaseMigrate: Migrate() is relational-only. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.15" Condition="'$(TargetFramework)' == 'net10.0'" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="11.0.0" Condition="'$(TargetFramework)' == 'net11.0'" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\NuvTools.AspNetCore\NuvTools.AspNetCore.csproj" />
+    <ProjectReference Include="..\..\src\NuvTools.AspNetCore.Blazor\NuvTools.AspNetCore.Blazor.csproj" />
+    <ProjectReference Include="..\..\src\NuvTools.AspNetCore.Blazor.MudBlazor\NuvTools.AspNetCore.Blazor.MudBlazor.csproj" />
+    <ProjectReference Include="..\..\src\NuvTools.AspNetCore.EntityFrameworkCore\NuvTools.AspNetCore.EntityFrameworkCore.csproj" />
   </ItemGroup>
 
 </Project>
