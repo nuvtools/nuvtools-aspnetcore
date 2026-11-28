@@ -1,0 +1,5 @@
+@namespace NuvTools.AspNetCore.Blazor.Components
+
+@* Headless like NuvCamera: one canvas and nothing else, so the host page decides size, border and
+   any hint around it. touch-action:none keeps a finger stroke from scrolling the page instead. *@
+<canvas @ref="_canvas" class="@Class" style="touch-action:none;@Style" @attributes="AdditionalAttributes"></canvas>

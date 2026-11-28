@@ -279,6 +279,37 @@ the available cameras and `SwitchDeviceAsync` to change camera. `Mirrored` appli
 and the captured frame, so what the user sees is what gets saved; capture defaults to the stream's
 native resolution unless `CaptureWidth`/`CaptureHeight` are set.
 
+### Signature Pad Component (Blazor)
+
+A canvas to sign on with a finger, a stylus or the mouse. Pointer events make touch, pen and mouse behave
+the same, and the drawing buffer follows the device pixel ratio so strokes stay sharp on tablets. Like
+the camera, it renders no layout of its own:
+
+```razor
+@using NuvTools.AspNetCore.Blazor.Components
+
+<NuvSignaturePad @ref="_pad" PenColor="#111" PenWidth="2.5" BackgroundColor="#fff"
+                 Style="width:100%;height:200px;border:1px dashed #999;border-radius:8px" />
+
+<button @onclick="() => _pad.ClearAsync()">Clear</button>
+<button @onclick="SignAsync">Sign</button>
+
+@code {
+    private NuvSignaturePad _pad = default!;
+
+    private async Task SignAsync()
+    {
+        var signature = await _pad.CaptureAsync();   // null when nothing was drawn
+        if (signature is null) return;
+
+        await Api.SaveSignatureAsync(signature.Base64); // PNG; also Bytes, DataUrl, Strokes
+    }
+}
+```
+
+`IsEmptyAsync` tells whether anything was drawn and `OnStarted` fires on the first stroke. Resizing the
+window clears the pad, since scaling the old strokes would blur them.
+
 ### Pattern Converters (MudBlazor)
 
 Apply input masks to MudTextField components:
