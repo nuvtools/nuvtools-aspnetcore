@@ -7,8 +7,9 @@
 
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
-    <!-- BL0016 (SDK 11) flags the fake IJSRuntime used by the tests; it is not real JS interop. -->
-    <NoWarn>$(NoWarn);BL0016</NoWarn>
+    <!-- BL0016 (SDK 11) flags the fake IJSRuntime used by the tests; it is not real JS interop.
+         BL0006 flags RenderTree types outside Blazor: Fakes/TestRenderer is a renderer on purpose. -->
+    <NoWarn>$(NoWarn);BL0016;BL0006</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

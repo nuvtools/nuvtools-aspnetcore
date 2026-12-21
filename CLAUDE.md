@@ -133,9 +133,11 @@ Provides Entity Framework Core helpers:
 
 Tests use NUnit framework (version 5.0.0) with NUnit3TestAdapter. The test project targets `net10.0` and `net11.0` and covers all four libraries, one folder each (`Localization`, `Blazor`, `MudBlazor`, `EntityFrameworkCore`):
 
-- JS interop services run against `Fakes/FakeJSRuntime`, which records every call (module calls separately) instead of a browser. The project suppresses `BL0016` because the analyzer flags that fake.
-- `DatabaseMigrate` runs against an in-memory SQLite connection with a hand-written migration: EF Core 11 fails `Migrate()` on an assembly without migrations (`MigrationsNotFound`).
-- `NuvCamera` and `MudTablePageBase` are not covered; they need a Blazor renderer.
+- JS interop services run against `Fakes/FakeJSRuntime`, which records every call (module calls separately) instead of a browser. Its module fake answers through `Respond` too, so a module's `create` can hand back an instance fake. The project suppresses `BL0016` because the analyzer flags that fake.
+- Components run in `Fakes/TestRenderer`, a minimal `Renderer` subclass (no bUnit) that runs the full lifecycle, `OnAfterRenderAsync` included: `NuvCamera`, `NuvSignaturePad` and `MudTablePageBase` (call `ServerReload` through `renderer.Dispatcher`). The project suppresses `BL0006` because that renderer uses RenderTree types. Static markup (`NuvQrCode`, `NuvTextDiff`) goes through `StaticHtml`, over the framework's `HtmlRenderer`.
+- The QR encoder is checked against ISO/IEC 18004 values (Reed-Solomon worked example, format and version information tables, capacities, alignment positions) and end to end by ZXing, from the module grid and from the decoded PNG.
+- `DatabaseMigrate` runs against an in-memory SQLite connection with a hand-written migration: EF Core 11 fails `Migrate()` on an assembly without migrations (`MigrationsNotFound`). A second context with a broken migration checks the timeout is restored after a failure.
+- NUnit reuses one fixture instance for all of its tests: reset every field in `[SetUp]`.
 
 ### Run a single test
 ```bash

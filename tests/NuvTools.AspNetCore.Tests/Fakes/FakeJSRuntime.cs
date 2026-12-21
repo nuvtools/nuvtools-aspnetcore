@@ -47,6 +47,11 @@ public sealed class FakeJSObjectReference : IJSObjectReference
     /// <summary>When set, every call throws it (to simulate a lost circuit).</summary>
     public Exception? Throw { get; set; }
 
+    /// <summary>Answers a call by identifier; null (default) answers default(T).</summary>
+    public Func<string, object?[], object?>? Respond { get; set; }
+
+    public IEnumerable<string> Identifiers => Calls.Select(c => c.Identifier);
+
     public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args) =>
         Record<TValue>(identifier, args);
 
@@ -56,8 +61,9 @@ public sealed class FakeJSObjectReference : IJSObjectReference
     private ValueTask<TValue> Record<TValue>(string identifier, object?[]? args)
     {
         if (Throw is not null) throw Throw;
-        Calls.Add(new JSCall(identifier, args ?? []));
-        return ValueTask.FromResult(default(TValue)!);
+        args ??= [];
+        Calls.Add(new JSCall(identifier, args));
+        return ValueTask.FromResult(Respond?.Invoke(identifier, args) is TValue value ? value : default!);
     }
 
     public ValueTask DisposeAsync()
