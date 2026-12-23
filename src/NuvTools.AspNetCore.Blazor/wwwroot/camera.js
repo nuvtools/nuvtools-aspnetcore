@@ -58,7 +58,9 @@ class CameraInstance {
         }
     }
 
-    capture(options) {
+    // The image goes back as a stream reference, which the framework sends in chunks: as a plain
+    // return value it would be one message, above what Blazor Server accepts by default (32 KB).
+    async capture(options) {
         const video = this._video;
         if (!video || !video.videoWidth || !video.videoHeight) return null;
 
@@ -81,8 +83,13 @@ class CameraInstance {
 
         context.restore();
 
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, options.contentType, options.quality));
+        if (!blob) return null;
+
         return {
-            dataUrl: canvas.toDataURL(options.contentType, options.quality),
+            stream: DotNet.createJSStreamReference(blob),
+            // The browser falls back to PNG for a format it cannot encode; report what it produced.
+            contentType: blob.type,
             width: width,
             height: height
         };

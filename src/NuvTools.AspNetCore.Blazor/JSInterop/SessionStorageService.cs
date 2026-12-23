@@ -10,8 +10,10 @@ namespace NuvTools.AspNetCore.Blazor.JSInterop;
 /// Initializes a new instance of the <see cref="SessionStorageService"/> class.
 /// </remarks>
 /// <param name="jsRuntime">The JavaScript runtime for interop operations.</param>
-public sealed class SessionStorageService(IJSRuntime jsRuntime) : ISessionStorageService
+public sealed class SessionStorageService(IJSRuntime jsRuntime) : ISessionStorageService, IAsyncDisposable
 {
+    private readonly StorageModule _module = new(jsRuntime, "sessionStorage");
+
     /// <inheritdoc />
     public async ValueTask<T?> GetItemAsync<T>(string key)
     {
@@ -63,7 +65,7 @@ public sealed class SessionStorageService(IJSRuntime jsRuntime) : ISessionStorag
     /// <inheritdoc />
     public ValueTask<int> LengthAsync()
     {
-        return jsRuntime.InvokeAsync<int>("eval", "sessionStorage.length");
+        return _module.LengthAsync();
     }
 
     /// <inheritdoc />
@@ -80,4 +82,8 @@ public sealed class SessionStorageService(IJSRuntime jsRuntime) : ISessionStorag
         var value = await jsRuntime.InvokeAsync<string?>("sessionStorage.getItem", key).ConfigureAwait(false);
         return value is not null;
     }
+
+    /// <summary>Releases the JavaScript module, when it was loaded.</summary>
+    /// <returns>A <see cref="ValueTask"/> representing the asynchronous operation.</returns>
+    public ValueTask DisposeAsync() => _module.DisposeAsync();
 }

@@ -110,10 +110,10 @@ public class StorageServiceTests(string storage)
     {
         _js.Respond = (id, _) => id switch
         {
-            "eval" => 3,
             _ when id.EndsWith(".key") => "first",
             _ => null,
         };
+        _js.Module.Respond = (id, _) => id == "length" ? 3 : null;
 
         await _storage.RemoveItemAsync("k");
         Assert.That(LastCall, Is.EqualTo(new JSCall($"{storage}.removeItem", ["k"])).Using<JSCall>(SameCall));
@@ -122,7 +122,10 @@ public class StorageServiceTests(string storage)
         Assert.That(LastCall.Identifier, Is.EqualTo($"{storage}.clear"));
 
         Assert.That(await _storage.LengthAsync(), Is.EqualTo(3));
-        Assert.That(LastCall.Args, Is.EqualTo(new object?[] { $"{storage}.length" }));
+        // Read by the storage.js module: no eval, which a Content Security Policy would block.
+        Assert.That(LastCall, Is.EqualTo(new JSCall("import", ["./_content/NuvTools.AspNetCore.Blazor/storage.js"])).Using<JSCall>(SameCall));
+        Assert.That(_js.Module.Calls.Single(), Is.EqualTo(new JSCall("length", [storage])).Using<JSCall>(SameCall));
+        Assert.That(_js.Calls.Select(c => c.Identifier), Has.None.EqualTo("eval"));
 
         Assert.That(await _storage.KeyAsync(0), Is.EqualTo("first"));
         Assert.That(LastCall.Identifier, Is.EqualTo($"{storage}.key"));

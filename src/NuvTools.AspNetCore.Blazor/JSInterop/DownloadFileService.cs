@@ -46,15 +46,38 @@ public sealed class DownloadFileService(IJSRuntime jsRuntime) : IDownloadFileSer
 
         var module = await GetModuleAsync(cancellationToken).ConfigureAwait(false);
         var buffer = new byte[ChunkSize];
-        int bytesRead;
+        // The chunks are kept in the browser under this id until the file is saved, so concurrent
+        // downloads do not mix.
+        var id = Guid.NewGuid().ToString("N");
 
-        while ((bytesRead = await stream.ReadAsync(buffer, cancellationToken).ConfigureAwait(false)) > 0)
+        try
         {
-            var base64Chunk = Convert.ToBase64String(buffer, 0, bytesRead);
-            await module.InvokeVoidAsync("addChunk", cancellationToken, base64Chunk).ConfigureAwait(false);
-        }
+            int bytesRead;
 
-        await module.InvokeVoidAsync("downloadFromChunks", cancellationToken, fileName, contentType).ConfigureAwait(false);
+            // ReadAtLeast fills the buffer: every chunk but the last is a whole number of 3-byte
+            // groups, so each one is complete Base64 the module can decode on its own.
+            while ((bytesRead = await stream.ReadAtLeastAsync(buffer, ChunkSize, throwOnEndOfStream: false, cancellationToken).ConfigureAwait(false)) > 0)
+            {
+                var base64Chunk = Convert.ToBase64String(buffer, 0, bytesRead);
+                await module.InvokeVoidAsync("addChunk", cancellationToken, id, base64Chunk).ConfigureAwait(false);
+            }
+
+            await module.InvokeVoidAsync("downloadFromChunks", cancellationToken, id, fileName, contentType).ConfigureAwait(false);
+        }
+        catch
+        {
+            // Cancelled or failed midway: drop what the browser already holds for this download.
+            try
+            {
+                await module.InvokeVoidAsync("discard", CancellationToken.None, id).ConfigureAwait(false);
+            }
+            catch (Exception)
+            {
+                // The original failure is the one to report.
+            }
+
+            throw;
+        }
     }
 
     /// <inheritdoc />
@@ -73,9 +96,17 @@ public sealed class DownloadFileService(IJSRuntime jsRuntime) : IDownloadFileSer
     /// <inheritdoc />
     public async ValueTask DisposeAsync()
     {
-        if (_module is not null)
+        if (_module is null) return;
+
+        try
         {
             await _module.DisposeAsync().ConfigureAwait(false);
+        }
+        catch (JSDisconnectedException) { }
+        catch (ObjectDisposedException) { }
+        catch (OperationCanceledException) { }
+        finally
+        {
             _module = null;
         }
     }

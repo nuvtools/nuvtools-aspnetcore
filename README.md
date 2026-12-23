@@ -149,7 +149,7 @@ services.AddLoadingService();
 @code {
     protected override void OnInitialized()
     {
-        LoadingService.OnChange += StateHasChanged;
+        LoadingService.OnChange += Refresh;
     }
 
     private async Task LoadData()
@@ -163,7 +163,10 @@ services.AddLoadingService();
         await LoadingService.RunAsync(async () => await FetchData());
     }
 
-    public void Dispose() => LoadingService.OnChange -= StateHasChanged;
+    // Show and Hide may be called from any thread; InvokeAsync takes the render to the right one.
+    private void Refresh() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose() => LoadingService.OnChange -= Refresh;
 }
 ```
 
@@ -279,7 +282,8 @@ The camera starts on first render (`AutoStart`) and is released on dispose — e
 the camera light goes off. Use `StartAsync`/`StopAsync` to drive it manually, `GetDevicesAsync` to list
 the available cameras and `SwitchDeviceAsync` to change camera. `Mirrored` applies to both the preview
 and the captured frame, so what the user sees is what gets saved; capture defaults to the stream's
-native resolution unless `CaptureWidth`/`CaptureHeight` are set.
+native resolution unless `CaptureWidth`/`CaptureHeight` are set. The image is sent to .NET as a stream, in
+chunks, so captures of any size work on Blazor Server without raising the SignalR message limit.
 
 ### Signature Pad Component (Blazor)
 
@@ -309,8 +313,9 @@ the camera, it renders no layout of its own:
 }
 ```
 
-`IsEmptyAsync` tells whether anything was drawn and `OnStarted` fires on the first stroke. Resizing the
-window clears the pad, since scaling the old strokes would blur them.
+`IsEmptyAsync` tells whether anything was drawn and `OnStarted` fires on the first stroke. The pad follows
+its own size: when it is resized, rotated or first shown (inside a dialog or a tab), the strokes are drawn
+again at the new size, so nothing is lost and nothing blurs.
 
 ### QR Code Component (Blazor)
 

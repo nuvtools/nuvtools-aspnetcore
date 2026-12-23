@@ -51,9 +51,10 @@ public class DownloadFileServiceTests
         var calls = js.Module.Calls;
         Assert.That(calls.Select(c => c.Identifier),
             Is.EqualTo(new[] { "addChunk", "addChunk", "addChunk", "downloadFromChunks" }));
-        var rebuilt = calls.Take(3).SelectMany(c => Convert.FromBase64String((string)c.Args[0]!)).ToArray();
+        var rebuilt = calls.Take(3).SelectMany(c => Convert.FromBase64String((string)c.Args[1]!)).ToArray();
         Assert.That(rebuilt, Is.EqualTo(data));
-        Assert.That(calls[^1].Args, Is.EqualTo(new object?[] { "big.bin", "application/octet-stream" }));
+        Assert.That(calls[^1].Args[1..], Is.EqualTo(new object?[] { "big.bin", "application/octet-stream" }));
+        Assert.That(calls.Select(c => c.Args[0]).Distinct().Count(), Is.EqualTo(1), "one id for the whole download");
     }
 
     [Test]

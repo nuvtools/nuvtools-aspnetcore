@@ -73,3 +73,23 @@ public sealed class FakeJSObjectReference : IJSObjectReference
         return ValueTask.CompletedTask;
     }
 }
+
+/// <summary>A blob handed over by a module, as the stream reference the framework would give.</summary>
+public sealed class FakeJSStreamReference(byte[] content) : IJSStreamReference
+{
+    public bool Disposed { get; private set; }
+
+    public long Length => content.Length;
+
+    public ValueTask<Stream> OpenReadStreamAsync(long maxAllowedSize = 512000, CancellationToken cancellationToken = default)
+    {
+        if (content.Length > maxAllowedSize) throw new ArgumentOutOfRangeException(nameof(maxAllowedSize));
+        return ValueTask.FromResult<Stream>(new MemoryStream(content));
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        Disposed = true;
+        return ValueTask.CompletedTask;
+    }
+}

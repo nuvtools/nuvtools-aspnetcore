@@ -92,7 +92,19 @@ public partial class NuvSignaturePad : IAsyncDisposable
     public async Task<SignatureCapture?> CaptureAsync(CancellationToken cancellationToken = default)
     {
         var instance = await GetInstanceAsync(cancellationToken).ConfigureAwait(false);
-        return await instance.InvokeAsync<SignatureCapture?>("capture", cancellationToken).ConfigureAwait(false);
+        var transfer = await instance.InvokeAsync<CaptureTransfer?>("capture", cancellationToken).ConfigureAwait(false);
+
+        if (transfer is null || await transfer.ReadAsync(cancellationToken).ConfigureAwait(false) is not var (bytes, dataUrl))
+            return null;
+
+        return new SignatureCapture
+        {
+            DataUrl = dataUrl,
+            Decoded = bytes,
+            Width = transfer.Width,
+            Height = transfer.Height,
+            Strokes = transfer.Strokes
+        };
     }
 
     private async ValueTask<IJSObjectReference> GetInstanceAsync(CancellationToken cancellationToken)

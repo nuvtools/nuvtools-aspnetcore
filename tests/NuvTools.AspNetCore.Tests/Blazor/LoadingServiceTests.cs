@@ -78,6 +78,45 @@ public class LoadingServiceTests
         Assert.That(service.IsLoading, Is.False);
     }
 
+    /// <summary>Runs every continuation inline and counts them, like a renderer's context would own them.</summary>
+    private sealed class CountingContext : SynchronizationContext
+    {
+        public int Posts { get; private set; }
+
+        public override void Post(SendOrPostCallback d, object? state)
+        {
+            Posts++;
+            var previous = Current;
+            SetSynchronizationContext(this);
+            try { d(state); }
+            finally { SetSynchronizationContext(previous); }
+        }
+    }
+
+    [Test]
+    public async Task RunAsync_RaisesOnChange_OnTheCallersSynchronizationContext()
+    {
+        // Subscribers re-render on OnChange, and Blazor Server only allows that on the renderer's
+        // context: Hide must not run on a thread-pool thread after the work completes.
+        var service = new LoadingService();
+        var context = new CountingContext();
+        var work = new TaskCompletionSource();
+        var contexts = new List<SynchronizationContext?>();
+        service.OnChange += () => contexts.Add(SynchronizationContext.Current);
+
+        var previous = SynchronizationContext.Current;
+        SynchronizationContext.SetSynchronizationContext(context);
+        Task run;
+        try { run = service.RunAsync(() => work.Task); }
+        finally { SynchronizationContext.SetSynchronizationContext(previous); }
+
+        await Task.Run(work.SetResult);
+        await run.ConfigureAwait(false);
+
+        Assert.That(contexts, Is.EqualTo(new[] { context, context }));
+        Assert.That(context.Posts, Is.EqualTo(1));
+    }
+
     [Test]
     public void RunAsync_WorkThrows_HidesAndRethrows()
     {

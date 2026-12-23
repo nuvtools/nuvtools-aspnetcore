@@ -171,7 +171,7 @@ public partial class NuvCamera : IAsyncDisposable
     {
         if (_instance is null) return null;
 
-        var capture = await _instance.InvokeAsync<CameraCapture?>("capture", cancellationToken, new
+        var transfer = await _instance.InvokeAsync<CaptureTransfer?>("capture", cancellationToken, new
         {
             width = CaptureWidth,
             height = CaptureHeight,
@@ -180,8 +180,12 @@ public partial class NuvCamera : IAsyncDisposable
             mirrored = Mirrored
         }).ConfigureAwait(false);
 
-        if (capture is not null)
-            await OnCaptured.InvokeAsync(capture).ConfigureAwait(false);
+        if (transfer is null || await transfer.ReadAsync(cancellationToken).ConfigureAwait(false) is not var (bytes, dataUrl))
+            return null;
+
+        var capture = new CameraCapture { DataUrl = dataUrl, Decoded = bytes, Width = transfer.Width, Height = transfer.Height };
+
+        await OnCaptured.InvokeAsync(capture).ConfigureAwait(false);
 
         return capture;
     }

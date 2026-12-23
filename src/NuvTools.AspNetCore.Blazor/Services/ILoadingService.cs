@@ -19,12 +19,15 @@ namespace NuvTools.AspNetCore.Blazor.Services;
 /// @code {
 ///     protected override void OnInitialized()
 ///     {
-///         LoadingService.OnChange += StateHasChanged;
+///         LoadingService.OnChange += Refresh;
 ///     }
+///
+///     // Show and Hide may be called from any thread; InvokeAsync takes the render to the right one.
+///     private void Refresh() => _ = InvokeAsync(StateHasChanged);
 ///
 ///     public void Dispose()
 ///     {
-///         LoadingService.OnChange -= StateHasChanged;
+///         LoadingService.OnChange -= Refresh;
 ///     }
 /// }
 /// </code>

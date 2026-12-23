@@ -17,7 +17,7 @@ public class NuvSignaturePadTests
     private TestRenderer _renderer = null!;
 
     private bool _empty = true;
-    private SignatureCapture? _capture;
+    private CaptureTransfer? _capture;
 
     [SetUp]
     public void SetUp()
@@ -126,8 +126,20 @@ public class NuvSignaturePadTests
 
         Assert.That(await pad.CaptureAsync(), Is.Null);
 
-        _capture = new SignatureCapture { DataUrl = "data:image/png;base64,AQID", Width = 300, Height = 100, Strokes = 2 };
-        Assert.That(await pad.CaptureAsync(), Is.SameAs(_capture));
+        // The image arrives as a stream reference, sent in chunks, not as a data URL return value.
+        var stream = new FakeJSStreamReference([1, 2, 3]);
+        _capture = new CaptureTransfer { Stream = stream, ContentType = "image/png", Width = 300, Height = 100, Strokes = 2 };
+
+        var signature = await pad.CaptureAsync();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(signature!.Bytes, Is.EqualTo(new byte[] { 1, 2, 3 }));
+            Assert.That(signature.DataUrl, Is.EqualTo("data:image/png;base64,AQID"));
+            Assert.That(signature.ContentType, Is.EqualTo("image/png"));
+            Assert.That((signature.Width, signature.Height, signature.Strokes), Is.EqualTo((300, 100, 2)));
+            Assert.That(stream.Disposed, Is.True);
+        });
     }
 
     [Test]

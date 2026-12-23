@@ -1,4 +1,15 @@
-const _chunks = [];
+// Chunks of the downloads in progress, by download id: two downloads at once do not mix, and one
+// that is abandoned midway leaves nothing behind for the next.
+const _downloads = new Map();
+
+function toBytes(base64Data) {
+    const raw = atob(base64Data);
+    const bytes = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) {
+        bytes[i] = raw.charCodeAt(i);
+    }
+    return bytes;
+}
 
 function triggerDownload(blob, fileName) {
     const url = URL.createObjectURL(blob);
@@ -11,27 +22,22 @@ function triggerDownload(blob, fileName) {
 }
 
 export function downloadBase64(fileName, base64Data, contentType) {
-    const raw = atob(base64Data);
-    const bytes = new Uint8Array(raw.length);
-    for (let i = 0; i < raw.length; i++) {
-        bytes[i] = raw.charCodeAt(i);
-    }
-    const blob = new Blob([bytes], { type: contentType });
-    triggerDownload(blob, fileName);
+    triggerDownload(new Blob([toBytes(base64Data)], { type: contentType }), fileName);
 }
 
-export function addChunk(base64Chunk) {
-    _chunks.push(base64Chunk);
+export function addChunk(id, base64Chunk) {
+    let chunks = _downloads.get(id);
+    if (!chunks) _downloads.set(id, chunks = []);
+    // Each chunk is whole Base64 (the chunk size is a multiple of 3 bytes), so it decodes on its own.
+    chunks.push(toBytes(base64Chunk));
 }
 
-export function downloadFromChunks(fileName, contentType) {
-    const joined = _chunks.join("");
-    _chunks.length = 0;
-    const raw = atob(joined);
-    const bytes = new Uint8Array(raw.length);
-    for (let i = 0; i < raw.length; i++) {
-        bytes[i] = raw.charCodeAt(i);
-    }
-    const blob = new Blob([bytes], { type: contentType });
-    triggerDownload(blob, fileName);
+export function downloadFromChunks(id, fileName, contentType) {
+    const chunks = _downloads.get(id) ?? [];
+    _downloads.delete(id);
+    triggerDownload(new Blob(chunks, { type: contentType }), fileName);
+}
+
+export function discard(id) {
+    _downloads.delete(id);
 }

@@ -43,7 +43,9 @@ public sealed class LoadingService : ILoadingService
         Show();
         try
         {
-            await work().ConfigureAwait(false);
+            // No ConfigureAwait(false): Hide raises OnChange and subscribers re-render, which has to
+            // happen on the caller's (the renderer's) synchronization context.
+            await work();
         }
         finally
         {

@@ -20,7 +20,7 @@ public class NuvCameraTests
     private CameraError? _startError;
 
     /// <summary>What the instance answers to "capture".</summary>
-    private CameraCapture? _capture;
+    private CaptureTransfer? _capture;
 
     [SetUp]
     public void SetUp()
@@ -252,14 +252,47 @@ public class NuvCameraTests
     [Test]
     public async Task CaptureAsync_Frame_IsReturnedAndRaisesOnCaptured()
     {
-        _capture = new CameraCapture { DataUrl = "data:image/jpeg;base64,AQID", Width = 2, Height = 1 };
+        // The module hands the image over as a stream reference (sent in chunks, so its size is not
+        // bound by the SignalR message limit), never as a data URL in the return value.
+        var stream = new FakeJSStreamReference([1, 2, 3]);
+        _capture = new CaptureTransfer { Stream = stream, ContentType = "image/jpeg", Width = 2, Height = 1 };
         var captured = new List<CameraCapture>();
         var camera = await RenderAsync(("OnCaptured", EventCallback.Factory.Create<CameraCapture>(this, captured.Add)));
 
         var result = await camera.CaptureAsync();
 
-        Assert.That(result, Is.SameAs(_capture));
-        Assert.That(captured, Is.EqualTo(new[] { _capture }));
+        Assert.Multiple(() =>
+        {
+            Assert.That(result!.Bytes, Is.EqualTo(new byte[] { 1, 2, 3 }));
+            Assert.That(result.DataUrl, Is.EqualTo("data:image/jpeg;base64,AQID"));
+            Assert.That(result.Base64, Is.EqualTo("AQID"));
+            Assert.That(result.ContentType, Is.EqualTo("image/jpeg"));
+            Assert.That((result.Width, result.Height), Is.EqualTo((2, 1)));
+            Assert.That(captured, Is.EqualTo(new[] { result }));
+            Assert.That(stream.Disposed, Is.True);
+        });
+    }
+
+    [Test]
+    public async Task CaptureAsync_LargeFrame_IsReadWhole()
+    {
+        var image = new byte[5 * 1024 * 1024]; // far above the 32 KB a single SignalR message may carry
+        image[^1] = 7;
+        _capture = new CaptureTransfer { Stream = new FakeJSStreamReference(image), ContentType = "image/png" };
+        var camera = await RenderAsync();
+
+        var result = await camera.CaptureAsync();
+
+        Assert.That(result!.Bytes, Is.EqualTo(image));
+    }
+
+    [Test]
+    public async Task CaptureAsync_NoImageProduced_ReturnsNull()
+    {
+        _capture = new CaptureTransfer { Width = 2, Height = 1 }; // the browser could not encode the canvas
+        var camera = await RenderAsync();
+
+        Assert.That(await camera.CaptureAsync(), Is.Null);
     }
 
     [Test]

@@ -7,6 +7,9 @@ public sealed class SignatureCapture
 {
     private byte[]? _bytes;
 
+    /// <summary>The content when it is already decoded, so <see cref="Bytes"/> does not decode it again.</summary>
+    internal byte[]? Decoded { init => _bytes = value; }
+
     /// <summary>The full data URL, as produced by the canvas (<c>data:image/png;base64,...</c>).</summary>
     public required string DataUrl { get; init; }
 

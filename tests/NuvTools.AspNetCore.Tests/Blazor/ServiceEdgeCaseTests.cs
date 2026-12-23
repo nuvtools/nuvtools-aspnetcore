@@ -145,7 +145,34 @@ public class StorageJsonTests
         await service.LengthAsync();
 
         Assert.That(js.Calls[0].Args, Is.Empty);
-        Assert.That(js.Calls[1].Identifier, Is.EqualTo("eval"));
+        Assert.That(js.Calls[1].Identifier, Is.EqualTo("import"));
+        Assert.That(js.Module.Calls.Single().Args, Is.EqualTo(new object?[] { "sessionStorage" }));
+    }
+
+    [Test]
+    public async Task LengthAsync_ImportsTheModuleOnce_AndDisposeReleasesIt()
+    {
+        var js = new FakeJSRuntime();
+        var service = new LocalStorageService(js);
+
+        await service.DisposeAsync(); // nothing imported yet
+        await service.LengthAsync();
+        await service.LengthAsync();
+        await service.DisposeAsync();
+
+        Assert.That(js.ImportCount, Is.EqualTo(1));
+        Assert.That(js.Module.Disposed, Is.True);
+    }
+
+    [Test]
+    public async Task DisposeAsync_LostCircuit_IsSwallowed()
+    {
+        var js = new FakeJSRuntime();
+        var service = new SessionStorageService(js);
+        await service.LengthAsync();
+        js.Module.Throw = new JSDisconnectedException("gone");
+
+        Assert.That(async () => await service.DisposeAsync(), Throws.Nothing);
     }
 }
 
@@ -288,7 +315,7 @@ public class DownloadFileServiceEdgeCaseTests
         await new DownloadFileService(js).DownloadFileAsync("two.bin", new MemoryStream(new byte[ChunkSize + 1]));
 
         Assert.That(js.Module.Calls.Count(c => c.Identifier == "addChunk"), Is.EqualTo(2));
-        Assert.That(Convert.FromBase64String((string)js.Module.Calls[1].Args[0]!), Has.Length.EqualTo(1));
+        Assert.That(Convert.FromBase64String((string)js.Module.Calls[1].Args[1]!), Has.Length.EqualTo(1));
     }
 
     [Test]
@@ -299,7 +326,66 @@ public class DownloadFileServiceEdgeCaseTests
         await new DownloadFileService(js).DownloadFileAsync("big.bin", new MemoryStream(new byte[ChunkSize * 5]));
 
         foreach (var chunk in js.Module.Calls.Where(c => c.Identifier == "addChunk"))
-            Assert.That(((string)chunk.Args[0]!).Length, Is.LessThanOrEqualTo(32 * 1024));
+            Assert.That(((string)chunk.Args[1]!).Length, Is.LessThanOrEqualTo(32 * 1024));
+    }
+
+    [Test]
+    public async Task Stream_EachDownloadHasItsOwnId()
+    {
+        var js = new FakeJSRuntime();
+        var service = new DownloadFileService(js);
+
+        await service.DownloadFileAsync("a.bin", new MemoryStream([1]));
+        await service.DownloadFileAsync("b.bin", new MemoryStream([2]));
+
+        var ids = js.Module.Calls.Where(c => c.Identifier == "downloadFromChunks").Select(c => c.Args[0]).ToArray();
+        Assert.That(ids, Is.Unique);
+    }
+
+    /// <summary>A stream that hands out a few bytes per read, as a network stream may.</summary>
+    private sealed class TricklingStream(byte[] data) : MemoryStream(data)
+    {
+        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default) =>
+            base.ReadAsync(buffer[..Math.Min(buffer.Length, 5)], cancellationToken);
+    }
+
+    [Test]
+    public async Task Stream_ShortReads_AreStillSentAsFullChunks()
+    {
+        var js = new FakeJSRuntime();
+        var data = Enumerable.Range(0, ChunkSize + 7).Select(i => (byte)i).ToArray();
+
+        await new DownloadFileService(js).DownloadFileAsync("slow.bin", new TricklingStream(data));
+
+        var chunks = js.Module.Calls.Where(c => c.Identifier == "addChunk")
+            .Select(c => Convert.FromBase64String((string)c.Args[1]!)).ToArray();
+        Assert.That(chunks.Select(c => c.Length), Is.EqualTo(new[] { ChunkSize, 7 }));
+        Assert.That(chunks.SelectMany(c => c), Is.EqualTo(data));
+    }
+
+    [Test]
+    public void Stream_FailsMidway_DiscardsWhatWasSent_AndRethrows()
+    {
+        var js = new FakeJSRuntime();
+        js.Module.Respond = (id, _) => id == "downloadFromChunks" ? throw new JSException("blocked") : null;
+
+        Assert.That(async () => await new DownloadFileService(js).DownloadFileAsync("a.bin", new MemoryStream([1, 2, 3])),
+            Throws.InstanceOf<JSException>().With.Message.EqualTo("blocked"));
+
+        var calls = js.Module.Calls;
+        Assert.That(calls.Select(c => c.Identifier), Is.EqualTo(new[] { "addChunk", "downloadFromChunks", "discard" }));
+        Assert.That(calls[^1].Args, Is.EqualTo(new[] { calls[0].Args[0] }));
+    }
+
+    [Test]
+    public async Task DisposeAsync_LostCircuit_IsSwallowed()
+    {
+        var js = new FakeJSRuntime();
+        var service = new DownloadFileService(js);
+        await service.DownloadFileAsync("a.bin", [1]);
+        js.Module.Throw = new JSDisconnectedException("gone");
+
+        Assert.That(async () => await service.DisposeAsync(), Throws.Nothing);
     }
 
     [Test]
@@ -310,8 +396,8 @@ public class DownloadFileServiceEdgeCaseTests
 
         await new DownloadFileService(js).DownloadFileAsync("tail.bin", stream, "application/x-tail");
 
-        Assert.That(Convert.FromBase64String((string)js.Module.Calls[0].Args[0]!), Is.EqualTo(new byte[] { 3, 4 }));
-        Assert.That(js.Module.Calls[^1].Args, Is.EqualTo(new object?[] { "tail.bin", "application/x-tail" }));
+        Assert.That(Convert.FromBase64String((string)js.Module.Calls[0].Args[1]!), Is.EqualTo(new byte[] { 3, 4 }));
+        Assert.That(js.Module.Calls[^1].Args[1..], Is.EqualTo(new object?[] { "tail.bin", "application/x-tail" }));
     }
 
     [Test]
