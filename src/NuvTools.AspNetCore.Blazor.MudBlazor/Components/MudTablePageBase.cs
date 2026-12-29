@@ -177,12 +177,12 @@ public abstract class MudTablePageBase<TItem, TFilter, TOrdering> : ComponentBas
     /// <inheritdoc />
     protected override async Task OnInitializedAsync()
     {
-        await OnInitializingAsync().ConfigureAwait(false);
+        await OnInitializingAsync();
 
-        ModelFilter = await SessionStorage.GetItemAsync<TFilter>(SessionStorageKey).ConfigureAwait(false)
+        ModelFilter = await SessionStorage.GetItemAsync<TFilter>(SessionStorageKey)
                       ?? CreateDefaultFilter();
 
-        await OnInitializedFilterAsync().ConfigureAwait(false);
+        await OnInitializedFilterAsync();
     }
 
     /// <summary>
@@ -206,7 +206,7 @@ public abstract class MudTablePageBase<TItem, TFilter, TOrdering> : ComponentBas
     /// </summary>
     /// <returns>A task representing the asynchronous operation.</returns>
     protected virtual async Task SaveFilterAsync()
-        => await SessionStorage.SetItemAsync(SessionStorageKey, ModelFilter).ConfigureAwait(false);
+        => await SessionStorage.SetItemAsync(SessionStorageKey, ModelFilter);
 
     /// <summary>
     /// Calculates the TotalItems value for MudTable when using <see cref="PagingCountMode.SkipCount"/>.
@@ -251,9 +251,9 @@ public abstract class MudTablePageBase<TItem, TFilter, TOrdering> : ComponentBas
 
             if (_firstTime) _firstTime = false;
 
-            await SaveFilterAsync().ConfigureAwait(false);
+            await SaveFilterAsync();
 
-            var result = await FetchDataAsync(ModelFilter, cancellationToken).ConfigureAwait(false);
+            var result = await FetchDataAsync(ModelFilter, cancellationToken);
 
             if (!result.Succeeded && !result.ContainsNotFound)
             {
@@ -263,7 +263,7 @@ public abstract class MudTablePageBase<TItem, TFilter, TOrdering> : ComponentBas
 
             PagedData = result.Data!;
 
-            await OnDataLoadedAsync(PagedData).ConfigureAwait(false);
+            await OnDataLoadedAsync(PagedData);
 
             var totalItems = ModelFilter.CountMode == PagingCountMode.SkipCount
                 ? CalculateTotalItemsForSkipCount(PagedData)
@@ -287,7 +287,7 @@ public abstract class MudTablePageBase<TItem, TFilter, TOrdering> : ComponentBas
         if (HasNextPage)
         {
             ModelFilter.PageIndex++;
-            await ReloadTableAsync().ConfigureAwait(false);
+            await ReloadTableAsync();
         }
     }
 
@@ -300,7 +300,7 @@ public abstract class MudTablePageBase<TItem, TFilter, TOrdering> : ComponentBas
         if (!IsFirstPage)
         {
             ModelFilter.PageIndex--;
-            await ReloadTableAsync().ConfigureAwait(false);
+            await ReloadTableAsync();
         }
     }
 
